@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Волшебная грамматика | Spotlight 4 | Игра + Справочник</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #d9c8a7 0%, #b68b5a 100%);
+            font-family: 'Comic Neue', 'Segoe UI', 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* main card */
+        .magic-container {
+            max-width: 950px;
+            margin: 0 auto;
+            background: #fffaf0;
+            border-radius: 70px;
+            box-shadow: 0 30px 40px rgba(0, 0, 0, 0.2), 0 0 0 10px #ffefc0;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* tabs */
+        .tab-bar {
+            display: flex;
+            background: #ffc27a;
+            gap: 8px;
+            padding: 20px 20px 0 20px;
+        }
+        .tab-btn {
+            background: #ffe0b3;
+            border: none;
+            font-size: 1.4rem;
+            font-weight: bold;
+            padding: 12px 28px;
+            border-radius: 50px 50px 20px 20px;
+            font-family: inherit;
+            color: #7b3f00;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+        }
+        .tab-btn.active {
+            background: #fffaf0;
+            color: #c45d1a;
+            border-bottom: 4px solid #ffaa44;
+            transform: translateY(-3px);
+        }
+        .tab-btn:hover:not(.active) {
+            background: #ffd9a3;
+        }
+        .tab-content {
+            display: none;
+            padding: 25px 30px 30px;
+            animation: fade 0.2s ease;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* игровая зона (те же стили что были, адаптированы) */
+        .game-header-mini {
+            background: linear-gradient(135deg, #ffb561, #ff9421);
+            border-radius: 60px;
+            padding: 12px 25px;
+            margin-bottom: 20px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .rule-badge {
+            background: #f3dec0;
+            padding: 6px 18px;
+            border-radius: 40px;
+            display: inline-block;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #a35100;
+        }
+        .question-text {
+            font-size: 1.8rem;
+            background: #fff2e2;
+            padding: 20px;
+            border-radius: 60px;
+            margin: 15px 0 25px;
+            font-weight: bold;
+            box-shadow: inset 0 -2px 0 #ffd9a3;
+        }
+        .options-area {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        /* МАГИЧЕСКАЯ ПЫЛЬЦА ПРИ ХОВЕРЕ – волшебное облачко */
+        .opt-btn {
+            background: #fef0df;
+            border: 3px solid #ffcd91;
+            border-radius: 60px;
+            padding: 14px 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: left;
+            font-family: inherit;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .opt-btn:hover {
+            background: #ffe1b9;
+            border-color: #ffb459;
+            transform: scale(0.98);
+            box-shadow: 0 0 12px rgba(255, 200, 100, 0.8);
+        }
+        /* магическое облачко пыльцы (эффект при наведении) */
+        .opt-btn:hover::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle, rgba(255,215,0,0.9) 0%, rgba(255,100,200,0.6) 80%);
+            border-radius: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            animation: magicDust 0.6s ease-out forwards;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .opt-btn:hover::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            background: repeating-radial-gradient(circle, #ffdd99, #ffcc88 5px, #ffaa66 10px);
+            opacity: 0;
+            border-radius: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            animation: sparkleCloud 0.5s ease-out forwards;
+            pointer-events: none;
+            filter: blur(2px);
+            z-index: 1;
+        }
+        @keyframes magicDust {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 1; width: 0px; height: 0px;}
+            30% { width: 60px; height: 60px; opacity: 0.9; background: radial-gradient(circle, #ffcc44, #ff99cc);}
+            100% { transform: translate(-50%, -50%) scale(2.5); width: 100px; height: 100px; opacity: 0; background: radial-gradient(circle, #fff3b0, #ffccaa);}
+        }
+        @keyframes sparkleCloud {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2);}
+            20% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.2);}
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(2.5);}
+        }
+        .prefix {
+            background: #ffb455;
+            width: 40px;
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+            color: white;
+        }
+        .feedback {
+            background: #eafbea;
+            border-radius: 40px;
+            padding: 16px;
+            border-left: 10px solid #6fcb5e;
+            margin: 20px 0;
+        }
+        .next-btn, .restart-btn {
+            background: #fb9e2b;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 50px;
+            color: white;
+            margin-top: 12px;
+            cursor: pointer;
+            transition: 0.1s linear;
+        }
+        .restart-btn {
+            background: #659c7a;
+        }
+        /* справочник */
+        .grammar-book {
+            background: #fff6e8;
+            border-radius: 48px;
+            padding: 15px;
+        }
+        .rule-card {
+            background: white;
+            border-radius: 34px;
+            margin-bottom: 24px;
+            padding: 18px 22px;
+            box-shadow: 0 8px 12px rgba(0,0,0,0.05);
+            border-left: 12px solid #ffae5a;
+        }
+        .rule-card h3 {
+            margin: 0 0 8px 0;
+            color: #bc6f1a;
+            font-size: 1.6rem;
+        }
+        .rule-card table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fffcf5;
+            border-radius: 28px;
+            margin: 12px 0;
+        }
+        .rule-card td, .rule-card th {
+            border: 1px solid #ffdcac;
+            padding: 9px 12px;
+            vertical-align: top;
+        }
+        .rule-card th {
+            background: #ffe2bf;
+        }
+        .russian-exp {
+            background: #fef0db;
+            padding: 10px;
+            border-radius: 25px;
+            margin-top: 10px;
+            font-size: 0.95rem;
+        }
+        footer {
+            background: #ffefcf;
+            text-align: center;
+            padding: 12px;
+            font-size: 0.8rem;
+            color: #a35f1a;
+        }
+        @media (max-width: 600px) {
+            .question-text { font-size: 1.3rem; }
+            .tab-btn { font-size: 1rem; padding: 8px 18px; }
+        }
+    </style>
+</head>
+<body>
+<div class="magic-container">
+    <div class="tab-bar">
+        <button class="tab-btn active" data-tab="game">✨ Игра ✨</button>
+        <button class="tab-btn" data-tab="grammar">📚 Грамматический справочник</button>
+    </div>
+
+    <!-- ИГРОВАЯ ВКЛАДКА -->
+    <div id="gameTab" class="tab-content active">
+        <div class="game-header-mini">
+            <span>🎯 Очки: <span id="scoreValue">0</span></span>
+            <span>📋 Вопрос: <span id="qCounter">1</span>/<span id="totalQ"></span></span>
+        </div>
+        <div id="ruleBadge" class="rule-badge">⭐ Волшебное правило</div>
+        <div class="question-text" id="questionText">Загрузка...</div>
+        <div class="options-area" id="optionsContainer"></div>
+        <div id="feedbackArea" class="feedback">💫 Наведи курсор на ответ — появится магия! Выбери правильный вариант.</div>
+        <button id="nextButton" class="next-btn">➡ ДАЛЕЕ</button>
+        <button id="restartButton" class="restart-btn">🔄 ИГРАТЬ СНАЧАЛА</button>
+    </div>
+
+    <!-- ГРАММАТИЧЕСКИЙ СПРАВОЧНИК с таблицами на русском -->
+    <div id="grammarTab" class="tab-content">
+        <div class="grammar-book">
+            <h2 style="color:#bd6b1a;">📖 Волшебный справочник (Spotlight 4)</h2>
+            <div class="rule-card">
+                <h3>⭐ 1. WAS / WERE (прошедшее время глагола "быть")</h3>
+                <table>
+                    <tr><th>Местоимение</th><th>Форма</th><th>Пример</th></tr>
+                    <tr><td>I / He / She / It</td><td>was</td><td>She was a doctor.</td></tr>
+                    <tr><td>You / We / They</td><td>were</td><td>They were happy.</td></tr>
+                </table>
+                <div class="russian-exp">🔮 Используем, когда говорим о прошлом: кто-то был кем-то или где-то. <br> <strong>Правило:</strong> I, he, she, it → was; you, we, they → were.</div>
+            </div>
+            <div class="rule-card">
+                <h3>❓ 2. Вопросы с DID (Past Simple questions)</h3>
+                <table>
+                    <tr><th>Формула</th><th>Пример</th><th>Перевод</th></tr>
+                    <tr><td>Did + подлежащее + глагол (в начальной форме)?</td><td>Did she teach you?</td><td>Она тебя учила?</td></tr>
+                    <tr><td>Did they play football?</td><td>Did they play football?</td><td>Они играли в футбол?</td></tr>
+                </table>
+                <div class="russian-exp">✨ Вопрос в прошлом: ставим DID, а основной глагол возвращаем в базовую форму (без -ed, без 2й формы).</div>
+            </div>
+            <div class="rule-card">
+                <h3>🔮 3. КОНСТРУКЦИЯ "TO BE GOING TO" (будущее)</h3>
+                <table>
+                    <tr><th>Лицо</th><th>Схема</th><th>Пример</th></tr>
+                    <tr><td>I</td><td>am going to + глагол</td><td>I am going to swim.</td></tr>
+                    <tr><td>He/She/It</td><td>is going to + глагол</td><td>She is going to read.</td></tr>
+                    <tr><td>You/We/They</td><td>are going to + глагол</td><td>We are going to dance.</td></tr>
+                </table>
+                <div class="russian-exp">🎯 Выражает намерение или план на будущее. Вопрос: Are you going to…? Отрицание: isn’t / aren’t going to.</div>
+            </div>
+            <div class="rule-card">
+                <h3>📅 4. PRESENT SIMPLE (настоящее простое)</h3>
+                <table>
+                    <tr><th>Когда?</th><th>Окончание</th><th>Пример</th></tr>
+                    <tr><td>I/You/We/They</td><td>глагол без изменений</td><td>I cook every day.</td></tr>
+                    <tr><td>He/She/It</td><td>глагол + S / ES</td><td>She cooks, He watches</td></tr>
+                </table>
+                <div class="russian-exp">🍕 Регулярные действия, привычки, факты. Вопросы: Do/Does + подлежащее + глагол? Отрицание: don't / doesn't.</div>
+            </div>
+            <div class="rule-card">
+                <h3>⏪ 5. PAST SIMPLE (прошедшее время)</h3>
+                <table>
+                    <tr><th>Тип</th><th>Образование</th><th>Примеры</th></tr>
+                    <tr><td>Правильные глаголы</td><td>глагол + ed</td><td>cook → cooked, play → played</td></tr>
+                    <tr><td>Неправильные</td><td>2-я форма (учим)</td><td>go → went, see → saw, buy → bought</td></tr>
+                    <tr><td>Отрицание</td><td>didn't + глагол (базовая форма)</td><td>didn't go, didn't see</td></tr>
+                </table>
+                <div class="russian-exp">🎭 Для действий, завершённых в прошлом (yesterday, last week, two days ago).</div>
+            </div>
+            <div class="rule-card">
+                <h3>🌈 6. СМЕШАННЫЕ ВРЕМЕНА (РАСПОЗНАВАНИЕ)</h3>
+                <div class="russian-exp">🧙‍♀️ В игре встретятся предложения, где нужно выбрать правильную временную форму: Present Simple (routine), Past Simple (законченное действие), Future (to be going to) или вопрос с Did. Смотри на сигнальные слова: every day, yesterday, tomorrow, last week, now etc.</div>
+            </div>
+        </div>
+    </div>
+    <footer>✨ Магия грамматики: наведи на ответ → облачко пыльцы! ✨</footer>
+</div>
+
+<script>
+    // ======================= БОЛЬШАЯ БАЗА ВОПРОСОВ (>70) =======================
+    // Каждое правило содержит больше 10 предложений, а также добавили МИКС (разные времена)
+    // Для каждого вопроса варианты могут быть из разных времен, чтобы ученик определял правило.
+    
+    const QUESTIONS = [];
+
+    // ---- 1. WAS/WERE (12+) ----
+    const wasWere = [
+        { text: "My grandmother ... a doctor many years ago.", options: ["was", "were", "is"], correct: 0, rule: "WAS / WERE (прош. to be)", expl: "Grandmother (она) → was. Прошедшее время." },
+        { text: "My parents ... at the park yesterday.", options: ["was", "were", "are"], correct: 1, rule: "WAS / WERE", expl: "Parents (они) → were." },
+        { text: "The kittens ... very small last month.", options: ["were", "was", "is"], correct: 0, rule: "WAS / WERE", expl: "kittens (мн.ч) → were." },
+        { text: "I ... tired after school yesterday.", options: ["were", "was", "am"], correct: 1, rule: "WAS / WERE", expl: "I → was." },
+        { text: "You ... my best friend in kindergarten.", options: ["was", "were", "are"], correct: 1, rule: "WAS / WERE", expl: "You всегда were в прошлом." },
+        { text: "The weather ... nice last weekend.", options: ["were", "was", "is"], correct: 1, rule: "WAS / WERE", expl: "It → was." },
+        { text: "There ... a lot of snow last winter.", options: ["were", "was", "are"], correct: 1, rule: "WAS / WERE", expl: "snow (ед.ч) → was." },
+        { text: "There ... three apples on the table.", options: ["was", "were", "is"], correct: 1, rule: "WAS / WERE", expl: "три яблока (мн.) → were." },
+        { text: "My brother and I ... at the zoo.", options: ["was", "were", "are"], correct: 1, rule: "WAS / WERE", expl: "Мы → were." },
+        { text: "The film ... really funny!", options: ["were", "was", "is"], correct: 1, rule: "WAS / WERE", expl: "фильм → was." },
+        { text: "Where ... you last night?", options: ["was", "were", "am"], correct: 1, rule: "WAS / WERE вопрос", expl: "you → were." },
+        { text: "It ... a magic day!", options: ["were", "was", "am"], correct: 1, rule: "WAS / WERE", expl: "it → was." }
+    ];
+    
+    // ---- 2. DID вопросы (base form) 12 ----
+    const didQ = [
+        { text: "Did your grandmother ... you to read?", options: ["teach", "taught", "teaching"], correct: 0, rule: "DID + base verb", expl: "После Did всегда базовая форма глагола (teach)." },
+        { text: "Did she ... in a hospital?", options: ["work", "worked", "works"], correct: 0, rule: "DID + base verb", expl: "work (базовая форма)." },
+        { text: "Did they ... the party last week?", options: ["enjoyed", "enjoy", "enjoys"], correct: 1, rule: "DID + base verb", expl: "enjoy без -ed." },
+        { text: "Did your dad ... a new car?", options: ["buy", "bought", "buys"], correct: 0, rule: "DID + base verb", expl: "buy (базовая) — did buy." },
+        { text: "Did the cat ... all the milk?", options: ["drink", "drank", "drinks"], correct: 0, rule: "DID + base verb", expl: "drink, а не drank." },
+        { text: "Did she ... her room yesterday?", options: ["clean", "cleaned", "cleans"], correct: 0, rule: "DID + base verb", expl: "clean." },
+        { text: "Did you ... a letter to grandma?", options: ["write", "wrote", "writing"], correct: 0, rule: "DID + base verb", expl: "write." },
+        { text: "Did he ... the answer correctly?", options: ["know", "knew", "knows"], correct: 0, rule: "DID + base verb", expl: "know." },
+        { text: "Did your friends ... football?", options: ["played", "play", "plays"], correct: 1, rule: "DID + base verb", expl: "play." },
+        { text: "Did the teacher ... a story?", options: ["tell", "told", "telling"], correct: 0, rule: "DID + base verb", expl: "tell (базовая)." },
+        { text: "Did they ... to the museum?", options: ["go", "went", "gone"], correct: 0, rule: "DID + base verb", expl: "go." },
+        { text: "Did the children ... a lot of sweets?", options: ["eat", "ate", "eaten"], correct: 0, rule: "DID + base verb", expl: "eat." }
+    ];
+    
+    // ---- 3. GOING TO (12+) ----
+    const going = [
+        { text: "She ... going to learn to swim this summer.", options: ["is", "am", "are"], correct: 0, rule: "to be + going to", expl: "She + is going to." },
+        { text: "They ... going to visit grandma tomorrow.", options: ["is", "are", "am"], correct: 1, rule: "to be + going to", expl: "They → are." },
+        { text: "I ... going to make a cake.", options: ["is", "am", "are"], correct: 1, rule: "to be + going to", expl: "I am going to." },
+        { text: "My sister ... going to buy a dress.", options: ["are", "is", "am"], correct: 1, rule: "to be + going to", expl: "Sister (она) → is." },
+        { text: "We ... going to travel next month.", options: ["is", "am", "are"], correct: 2, rule: "to be + going to", expl: "We → are." },
+        { text: "The dog ... going to catch the ball!", options: ["are", "is", "am"], correct: 1, rule: "to be + going to", expl: "dog (it) → is." },
+        { text: "It ... going to rain soon.", options: ["am", "are", "is"], correct: 2, rule: "to be + going to", expl: "It is going to rain." },
+        { text: "You ... going to be a star!", options: ["am", "is", "are"], correct: 2, rule: "to be + going to", expl: "You are going to." },
+        { text: "... you going to stay at home?", options: ["Is", "Am", "Are"], correct: 2, rule: "to be + going to", expl: "Are you going to...?" },
+        { text: "... she going to call us?", options: ["Are", "Is", "Am"], correct: 1, rule: "to be + going to", expl: "Is she going to...?" },
+        { text: "My friends ... going to play board games.", options: ["is", "am", "are"], correct: 2, rule: "to be + going to", expl: "friends (мн.) → are." },
+        { text: "He ... not going to be late!", options: ["is", "are", "am"], correct: 0, rule: "to be + going to (отрицание)", expl: "He is not going to." }
+    ];
+    
+    // ---- 4. PRESENT SIMPLE (12+) с вариантами из разных времён----
+    const present = [
+        { text: "She ... dinner every evening.", options: ["cook", "cooks", "cooked"], correct: 1, rule: "Present Simple", expl: "every evening → настоящее. She + cooks." },
+        { text: "He ... (like) pizza very much.", options: ["like", "likes", "liked"], correct: 1, rule: "Present Simple", expl: "факт, likes." },
+        { text: "They usually ... to school by bus.", options: ["go", "goes", "went"], correct: 0, rule: "Present Simple", expl: "usually → прост. наст. They go." },
+        { text: "I ... a book every night.", options: ["read", "reads", "am reading"], correct: 0, rule: "Present Simple", expl: "I read." },
+        { text: "My mother ... in a hospital.", options: ["work", "works", "worked"], correct: 1, rule: "Present Simple", expl: "факт, works." },
+        { text: "The sun ... in the east.", options: ["rise", "rises", "rose"], correct: 1, rule: "Present Simple", expl: "universal truth → rises." },
+        { text: "We ... tennis on Saturdays.", options: ["play", "plays", "played"], correct: 0, rule: "Present Simple", expl: "регулярно, play." },
+        { text: "Tom ... his homework in his room.", options: ["do", "does", "did"], correct: 1, rule: "Present Simple", expl: "Tom (he) does." },
+        { text: "She ... (not like) spiders.", options: ["don't like", "doesn't like", "didn't like"], correct: 1, rule: "Present Simple negative", expl: "doesn't + like." },
+        { text: "... your brother watch TV every day?", options: ["Do", "Does", "Did"], correct: 1, rule: "Present Simple question", expl: "Does he watch?" },
+        { text: "My cat ... milk every morning.", options: ["drink", "drinks", "drank"], correct: 1, rule: "Present Simple", expl: "cat (it) → drinks." },
+        { text: "They always ... to music.", options: ["listen", "listens", "listened"], correct: 0, rule: "Present Simple", expl: "always + present simple: listen." }
+    ];
+    
+    // ---- 5. PAST SIMPLE (12+) + варианты времён----
+    const past = [
+        { text: "She ... dinner yesterday.", options: ["cooks", "cooked", "will cook"], correct: 1, rule: "Past Simple", expl: "yesterday → cooked." },
+        { text: "He ... to the cinema last night.", options: ["go", "went", "goes"], correct: 1, rule: "Past Simple (irreg)", expl: "go → went." },
+        { text: "They ... a new house last year.", options: ["buy", "bought", "buys"], correct: 1, rule: "Past Simple", expl: "buy → bought." },
+        { text: "I ... a rainbow yesterday.", options: ["see", "saw", "sees"], correct: 1, rule: "Past Simple", expl: "see → saw." },
+        { text: "We ... a test on Monday.", options: ["have", "had", "has"], correct: 1, rule: "Past Simple", expl: "have → had." },
+        { text: "The girl ... all the milk.", options: ["drinks", "drank", "drink"], correct: 1, rule: "Past Simple", expl: "drank." },
+        { text: "My dad ... to work yesterday.", options: ["drive", "drove", "drives"], correct: 1, rule: "Past Simple", expl: "drive → drove." },
+        { text: "She ... (not finish) her homework.", options: ["didn't finished", "didn't finish", "not finish"], correct: 1, rule: "Past Simple negative", expl: "didn't + finish." },
+        { text: "He ... (not play) football last week.", options: ["didn't played", "didn't play", "not played"], correct: 1, rule: "Past Simple negative", expl: "didn't play." },
+        { text: "They ... their grandparents last summer.", options: ["visit", "visited", "visits"], correct: 1, rule: "Past Simple regular", expl: "visit → visited." },
+        { text: "I ... an apple for snack.", options: ["eat", "ate", "eats"], correct: 1, rule: "Past Simple", expl: "ate." },
+        { text: "We ... a lot of photos at the party.", options: ["take", "took", "takes"], correct: 1, rule: "Past Simple", expl: "took." }
+    ];
+    
+    // ---- 6. СМЕШАННЫЕ ВРЕМЕНА (РАСПОЗНАВАНИЕ ПРАВИЛ) – более 12 вопросов где варианты из разных времен----
+    const mixedTenses = [
+        { text: "She often ... to the park on Sundays.", options: ["go", "goes", "went"], correct: 1, rule: "PRESENT SIMPLE (регулярность)", expl: "often + Present Simple → goes." },
+        { text: "Yesterday we ... a wonderful film.", options: ["watch", "watched", "will watch"], correct: 1, rule: "PAST SIMPLE", expl: "yesterday → watched." },
+        { text: "They ... to London next summer.", options: ["travel", "travelled", "are going to travel"], correct: 2, rule: "TO BE GOING TO", expl: "next summer → будущее, are going to travel." },
+        { text: "Did your sister ... you with the project?", options: ["helped", "help", "helps"], correct: 1, rule: "DID + base verb", expl: "после Did нужна базовая форма help." },
+        { text: "Look! It ... snow tomorrow.", options: ["is going to", "was", "does"], correct: 0, rule: "GOING TO (предсказание)", expl: "is going to snow." },
+        { text: "Every morning, Tom ... his teeth.", options: ["brush", "brushes", "brushed"], correct: 1, rule: "PRESENT SIMPLE", expl: "every morning → brushes." },
+        { text: "My parents ... at work yesterday.", options: ["was", "were", "are"], correct: 1, rule: "WAS/WERE", expl: "parents (мн.) → were." },
+        { text: "What ... you going to do this weekend?", options: ["is", "am", "are"], correct: 2, rule: "GOING TO вопрос", expl: "are you going to." },
+        { text: "She ... (not eat) meat last night.", options: ["didn't eat", "doesn't eat", "isn't eat"], correct: 0, rule: "PAST SIMPLE negative", expl: "last night → didn't eat." },
+        { text: "He usually ... coffee, but yesterday he ... tea.", options: ["drinks / drank", "drink / drunk", "drank / drinks"], correct: 0, rule: "PRESENT vs PAST", expl: "usually drinks (present), yesterday drank." },
+        { text: "Where ... you born?", options: ["was", "were", "are"], correct: 1, rule: "WAS/WERE", expl: "you were born." },
+        { text: "The phone is ringing! I ... answer it.", options: ["am going to", "was", "did"], correct: 0, rule: "GOING TO (немедленное намерение)", expl: "am going to answer." },
+        { text: "His grandmother ... him to read when he was five.", options: ["teach", "taught", "teaches"], correct: 1, rule: "PAST SIMPLE", expl: "when he was five → taught." },
+        { text: "... she like ice cream as a child?", options: ["Did", "Does", "Is"], correct: 0, rule: "DID вопрос (прошлое)", expl: "as a child → past, Did she like." }
+    ];
+    
+    function addAll(target, arr, categoryName) {
+        arr.forEach(q => {
+            target.push({
+                text: q.text,
+                options: q.options,
+                correctIndex: q.correct,
+                ruleTitle: q.rule,
+                explanation: q.expl,
+                category: categoryName
+            });
+        });
+    }
+    addAll(QUESTIONS, wasWere, "🔮 WAS/WERE (прошлое to be)");
+    addAll(QUESTIONS, didQ, "❓ DID + базовая форма глагола");
+    addAll(QUESTIONS, going, "🔮 Конструкция to be going to");
+    addAll(QUESTIONS, present, "📅 Present Simple (настоящее)");
+    addAll(QUESTIONS, past, "⏪ Past Simple");
+    addAll(QUESTIONS, mixedTenses, "🌈 СМЕШАННЫЕ ВРЕМЕНА (учимся различать)");
+    
+    // Итого более 70 вопросов (>12 на каждую тему)
+    // Код логики игры
+    let currentIndex = 0, score = 0, answered = false, selected = null;
+    const totalSpan = document.getElementById("totalQ");
+    totalSpan.innerText = QUESTIONS.length;
+    const scoreSpan = document.getElementById("scoreValue");
+    const qCountSpan = document.getElementById("qCounter");
+    const questionDiv = document.getElementById("questionText");
+    const optionsDiv = document.getElementById("optionsContainer");
+    const feedbackDiv = document.getElementById("feedbackArea");
+    const nextBtn = document.getElementById("nextButton");
+    const restartBtn = document.getElementById("restartButton");
+    const ruleBadgeSpan = document.getElementById("ruleBadge");
+    
+    function updateStats() {
+        scoreSpan.innerText = score;
+        qCountSpan.innerText = currentIndex+1;
+    }
+    function loadQuestion() {
+        answered = false;
+        const q = QUESTIONS[currentIndex];
+        ruleBadgeSpan.innerHTML = `📖 ${q.ruleTitle}  |  ${q.category}`;
+        questionDiv.innerText = q.text;
+        optionsDiv.innerHTML = "";
+        q.options.forEach((opt, idx) => {
+            const btn = document.createElement("button");
+            btn.className = "opt-btn";
+            const prefix = document.createElement("span");
+            prefix.className = "prefix";
+            prefix.innerText = String.fromCharCode(65+idx);
+            const textSpan = document.createElement("span");
+            textSpan.innerText = opt;
+            btn.appendChild(prefix); btn.appendChild(textSpan);
+            btn.addEventListener("click", () => handleAnswer(idx, btn));
+            optionsDiv.appendChild(btn);
+        });
+        feedbackDiv.innerHTML = "✨ Магический выбор: наведи курсор → облачко пыльцы!";
+        feedbackDiv.style.background = "#eafbea";
+        document.querySelectorAll(".opt-btn").forEach(btn => { btn.disabled = false; btn.classList.remove("correct-highlight","wrong-highlight"); });
+        nextBtn.disabled = true;
+        updateStats();
+    }
+    function handleAnswer(selIdx, btnElem) {
+        if(answered) return;
+        const q = QUESTIONS[currentIndex];
+        const correct = (selIdx === q.correctIndex);
+        if(correct) {
+            score++;
+            scoreSpan.innerText = score;
+            feedbackDiv.innerHTML = `🎉 ВЕРНО! 🎉<br>${q.explanation}<br>⭐ Правило: ${q.ruleTitle}`;
+            feedbackDiv.style.background = "#dcfce8";
+            btnElem.classList.add("correct-highlight");
+        } else {
+            const rightAns = q.options[q.correctIndex];
+            feedbackDiv.innerHTML = `❌ НЕВЕРНО! Правильный ответ: "${rightAns}".<br>📘 ${q.explanation}<br>✨ ${q.ruleTitle}`;
+            feedbackDiv.style.background = "#ffe1db";
+            btnElem.classList.add("wrong-highlight");
+            document.querySelectorAll(".opt-btn").forEach((btn,i)=>{
+                if(i===q.correctIndex) btn.classList.add("correct-highlight");
+            });
+        }
+        answered = true;
+        document.querySelectorAll(".opt-btn").forEach(btn => btn.disabled = true);
+        nextBtn.disabled = false;
+    }
+    function nextQuestion() {
+        if(!answered) return;
+        if(currentIndex+1 < QUESTIONS.length) {
+            currentIndex++;
+            loadQuestion();
+        } else {
+            feedbackDiv.innerHTML = `🏆 ПОБЕДА! 🏆<br>Твой счёт: ${score} из ${QUESTIONS.length}<br>🌟 Ты грамматический волшебник! Нажми "ИГРАТЬ СНАЧАЛА".`;
+            questionDiv.innerText = "✨ Великолепно! ✨";
+            optionsDiv.innerHTML = "";
+            nextBtn.disabled = true;
+            ruleBadgeSpan.innerHTML = "🏁 ИГРА ЗАВЕРШЕНА 🏁";
+        }
+    }
+    function restartGame() {
+        currentIndex = 0; score = 0; answered = false;
+        loadQuestion();
+        nextBtn.disabled = true;
+    }
+    nextBtn.addEventListener("click", nextQuestion);
+    restartBtn.addEventListener("click", restartGame);
+    
+    // TAB переключения
+    const tabs = document.querySelectorAll('.tab-btn');
+    const contents = { game: document.getElementById('gameTab'), grammar: document.getElementById('grammarTab') };
+    tabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tabId = btn.getAttribute('data-tab');
+            tabs.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if(tabId === 'game') { contents.game.classList.add('active'); contents.grammar.classList.remove('active'); }
+            else { contents.grammar.classList.add('active'); contents.game.classList.remove('active'); }
+        });
+    });
+    
+    loadQuestion();
+</script>
+</body>
+</html>
